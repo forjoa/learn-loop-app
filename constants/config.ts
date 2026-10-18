@@ -1,2 +1,2 @@
-// export const API_URL = 'http://192.168.0.13:8000'; // -> local config at home
-export const API_URL = 'https://learn-loop-backend.onrender.com'; // -> production config
+// Point a dev session at a local backend with EXPO_PUBLIC_API_URL in .env (LAN or Tailscale IP); builds use production
+export const API_URL = process.env.EXPO_PUBLIC_API_URL ?? 'https://learn-loop-backend.onrender.com'
