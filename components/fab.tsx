@@ -26,6 +26,8 @@ import Animated, {
 import * as Haptics from 'expo-haptics'
 import BottomSheet from './ui/bottom-sheet'
 import * as Clipboard from 'expo-clipboard';
+import * as SecureStore from 'expo-secure-store'
+import { API_URL } from '@/constants/config'
 
 interface FloatingButtonProps extends ViewProps {
   onPress: () => void
@@ -103,18 +105,21 @@ export function FloatingButton({
     setIsLoading(true)
     
     try {
-      const response = await fetch(
-        `https://learn-loop.app.n8n.cloud/webhook/6d998e45-df1f-4ab7-b4c1-494c4156ffc9?topic_id=${topicId}`
-      )
+      const token = await SecureStore.getItemAsync('authToken')
+      const response = await fetch(`${API_URL}/topics/${topicId}/exam`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}` },
+      })
       const data = await response.json()
-      
-      setExamData(data.output || 'No se pudo generar el examen')
+      if (!response.ok) throw new Error(data.message)
+
+      setExamData(data.output)
       setIsLoading(false)
       setShowBottomSheet(true)
     } catch (error) {
       console.error('Error en la petición:', error)
       setIsLoading(false)
-      Alert.alert('Error', 'No se pudo generar el examen')
+      Alert.alert('Error', error instanceof Error && error.message ? error.message : 'No se pudo generar el examen')
     }
   }
 
