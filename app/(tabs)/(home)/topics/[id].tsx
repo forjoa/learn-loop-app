@@ -11,14 +11,13 @@ import {
   Share,
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
-import * as Linking from 'expo-linking'
 import Animated, { useAnimatedStyle, useSharedValue, withDelay, withSpring, withTiming, Easing } from 'react-native-reanimated'
 import Main from '@/components/ui/main'
 import { Colors } from '@/constants/Colors'
 import { GlassSurface } from '@/components/ui/glass-view'
 import { Motion, Radius, Spacing, Typography } from '@/constants/Theme'
 import { useEffect, useState } from 'react'
-import { API_URL } from '@/constants/config'
+import { API_URL, WEB_URL } from '@/constants/config'
 import * as SecureStore from 'expo-secure-store'
 import { DetailedTopic, PendingEnrollment } from '@/lib/interfaces'
 import { profileImages } from '@/assets/profile-images'
@@ -250,10 +249,7 @@ export default function TopicDetails() {
                   name="share"
                   theme={theme}
                   onPress={() => {
-                    // Linking.createURL resolves to the right protocol for however
-                    // this build is running (exp:// in Expo Go during development,
-                    // the app's own learnloop:// scheme in a standalone build).
-                    const joinLink = Linking.createURL(`/join/${topic?.id}`)
+                    const joinLink = `${WEB_URL}/join/${topic?.id}`
                     Share.share({
                       message: `¡Hola! Te invito a unirte a mi clase "${topic?.title}" en Learn Loop. Abre este enlace para unirte: ${joinLink}`,
                     })
