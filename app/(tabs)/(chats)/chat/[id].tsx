@@ -165,7 +165,10 @@ export default function ChatScreen() {
 
   useEffect(() => {
     if (socket && id) {
-      socket.emit('joinRoom', id.toString())
+      // re-join on every reconnect too, the server forgets rooms when a socket drops
+      const joinRoom = () => socket.emit('joinRoom', id.toString())
+      if (socket.connected) joinRoom()
+      socket.on('connect', joinRoom)
 
       socket.on('chatMessage', (message: Message) => {
         if (message.sender.id !== user?.id) {
@@ -175,6 +178,7 @@ export default function ChatScreen() {
 
       return () => {
         socket.off('chatMessage')
+        socket.off('connect', joinRoom)
       }
     }
   }, [socket, id, user])
