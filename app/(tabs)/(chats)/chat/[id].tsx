@@ -94,7 +94,9 @@ export default function ChatScreen() {
   )
 
   useEffect((): any => {
-    const newSocket = io(API_URL)
+    const newSocket = io(API_URL, {
+      auth: async (cb) => cb({ token: await SecureStore.getItemAsync('authToken') }),
+    })
     setSocket(newSocket)
 
     return () => newSocket.close()
@@ -204,11 +206,6 @@ export default function ChatScreen() {
       const { data } = await result.json()
 
       setMessages((prevMessages) => [...prevMessages, data])
-
-      socket.emit('chatMessage', {
-        room: id.toString(),
-        message: data,
-      })
 
       setMessage('')
     }
