@@ -100,6 +100,34 @@ export default function ProfileScreen() {
         ])
     }
 
+    const handleDeleteAccount = () => {
+        Alert.alert(
+            'Eliminar cuenta',
+            'Se borrarán tu cuenta, tus temas, posts, mensajes e inscripciones. Esta acción no se puede deshacer.',
+            [
+                { text: 'Cancelar', style: 'cancel' },
+                {
+                    text: 'Eliminar',
+                    style: 'destructive',
+                    onPress: async () => {
+                        try {
+                            const response = await fetch(`${API_URL}/users/${user?.id}`, {
+                                method: 'DELETE',
+                                headers: { Authorization: `Bearer ${token}` },
+                            })
+                            if (!response.ok) throw new Error()
+
+                            await logout()
+                            router.navigate('/(auth)')
+                        } catch {
+                            Alert.alert('Error', 'No se pudo eliminar la cuenta, inténtalo de nuevo')
+                        }
+                    },
+                },
+            ],
+        )
+    }
+
     return (
         <>
             <Main onLoad={loadProfileData}>
@@ -165,6 +193,13 @@ export default function ProfileScreen() {
                             <Feather name="log-out" size={18} color={Colors[colorScheme].error} />
                             <Text style={[styles.logoutText, {color: Colors[colorScheme].error}]}>
                                 Cerrar sesión
+                            </Text>
+                        </Pressable>
+
+                        <Pressable style={styles.logoutRow} onPress={handleDeleteAccount}>
+                            <Feather name="trash-2" size={18} color={Colors[colorScheme].error} />
+                            <Text style={[styles.logoutText, {color: Colors[colorScheme].error}]}>
+                                Eliminar cuenta
                             </Text>
                         </Pressable>
                     </View>
