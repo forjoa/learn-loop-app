@@ -98,15 +98,17 @@ export function FloatingButton({
     })
   }
 
-    const generateExam = async () => {
+    // fresh=true asks the backend for a different exam instead of the cached one
+    const generateExam = async (fresh = false) => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)
+    setShowBottomSheet(false)
     setIsOpen(false)
     animation.value = 0
     setIsLoading(true)
     
     try {
       const token = await SecureStore.getItemAsync('authToken')
-      const response = await fetch(`${API_URL}/topics/${topicId}/exam`, {
+      const response = await fetch(`${API_URL}/topics/${topicId}/exam${fresh ? '?fresh=1' : ''}`, {
         method: 'POST',
         headers: { Authorization: `Bearer ${token}` },
       })
@@ -131,7 +133,7 @@ export function FloatingButton({
    return (
     <>
       <View style={[styles.container, style]} {...rest}>
-        <TouchableOpacity onPress={generateExam}>
+        <TouchableOpacity onPress={() => generateExam()}>
           <Animated.View
             style={[heartAnimatedStyle, opacityAnimatedStyle]}
           >
@@ -198,6 +200,7 @@ export function FloatingButton({
               Alert.alert('Copiado', 'Examen copiado al portapapeles')
             }}
           />
+          <Button label="Generar otro examen" variant="secondary" onPress={() => generateExam(true)} />
         </View>
       </BottomSheet>
     </>
