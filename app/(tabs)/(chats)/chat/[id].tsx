@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useEffect, useRef, useState , useCallback } from 'react'
 import {
   View,
   TextInput,
@@ -26,7 +26,6 @@ import { generateDeterministicHexColorFromUUID } from '@/lib/utils'
 import { ScrollView } from 'react-native-gesture-handler'
 import { useAuth } from '@/hooks/useAuth'
 import { useTabBarVisibility } from '@/contexts/TabBarContext'
-import { useCallback } from 'react'
 // eslint-disable-next-line import/no-named-as-default
 import io, { Socket } from 'socket.io-client'
 

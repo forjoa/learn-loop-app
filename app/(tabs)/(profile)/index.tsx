@@ -81,7 +81,7 @@ export default function ProfileScreen() {
             } else {
                 Alert.alert('Error al actualizar', 'Hubo un problema al actualizar el usuario')
             }
-        } catch (e) {
+        } catch {
             Alert.alert('Error', 'Hubo un problema al conectar con el servidor')
         }
     }

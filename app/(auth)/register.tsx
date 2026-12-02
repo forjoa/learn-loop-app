@@ -9,11 +9,10 @@ import {
     TextInput,
     useColorScheme,
     Alert,
-} from 'react-native'
+ KeyboardAvoidingView, Platform } from 'react-native'
 import Animated, { useAnimatedStyle, useSharedValue, withDelay, withTiming, withSpring, Easing } from 'react-native-reanimated'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { Href, router, useLocalSearchParams } from 'expo-router'
-import { KeyboardAvoidingView, Platform } from 'react-native'
 import { Colors } from '@/constants/Colors'
 import { profileImages } from '@/assets/profile-images'
 import { useAuth } from '@/hooks/useAuth'
@@ -59,7 +58,7 @@ export default function Register() {
     const [profileImage, setProfileImage] = useState('ant.png')
     const [registering, setRegistering] = useState(false)
     const colorScheme = useColorScheme() === 'light' ? 'light' : 'dark'
-    const {register, error} = useAuth()
+    const {register} = useAuth()
     // Carried along when this screen was opened from the "join a topic" link flow,
     // forwarded back to login so it survives the register -> login hop.
     const { redirectTopicId } = useLocalSearchParams<{ redirectTopicId?: string }>()

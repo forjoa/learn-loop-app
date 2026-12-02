@@ -150,7 +150,7 @@ export default function TopicDetails() {
   const [postIsVisible, setPostIsVisible] = useState(false)
   const [selectedPostId, setSelectedPostId] = useState<string>()
   const [quickPostVisible, setQuickPostVisible] = useState(false)
-  const [modalOpen, setModalOpen] = useState(false)
+  const [, setModalOpen] = useState(false)
   const [pendingRequests, setPendingRequests] = useState<PendingEnrollment[]>([])
   const { user } = useAuth()
   const { id } = useLocalSearchParams()

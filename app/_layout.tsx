@@ -1,15 +1,14 @@
 import { AuthProvider, useAuth } from '@/hooks/useAuth'
 import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router/react-navigation'
 import { useFonts } from 'expo-font'
-import { Redirect, Stack } from 'expo-router'
+import { Stack } from 'expo-router'
 import * as SplashScreen from 'expo-splash-screen'
 import { StatusBar } from 'expo-status-bar'
 import { useEffect } from 'react'
 import 'react-native-reanimated'
-import { StyleSheet, useColorScheme } from 'react-native'
+import { StyleSheet, useColorScheme , ActivityIndicator, View } from 'react-native'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import { Colors } from '@/constants/Colors'
-import { ActivityIndicator, View } from 'react-native'
 
 SplashScreen.preventAutoHideAsync()
 

@@ -4,7 +4,6 @@ import {
     View,
     Pressable,
     ScrollView,
-    ActivityIndicator,
     Alert,
     ColorSchemeName,
     LayoutChangeEvent,
@@ -13,7 +12,6 @@ import React, { useState, useEffect, useRef } from 'react'
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated'
 import { Colors } from '@/constants/Colors'
 import { Motion, Radius, Spacing, Typography } from '@/constants/Theme'
-import { GlassSurface } from '@/components/ui/glass-view'
 import { Button } from '@/components/ui/button'
 import BottomSheet from '@/components/ui/bottom-sheet'
 import { useAuth } from '@/hooks/useAuth'

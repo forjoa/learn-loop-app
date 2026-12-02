@@ -1,6 +1,6 @@
 import { Stack, router } from 'expo-router'
 import React from 'react'
-import { StyleSheet, Text, useColorScheme, View } from 'react-native'
+import { StyleSheet, Text, useColorScheme } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import Feather from '@expo/vector-icons/Feather'
 import { Colors } from '@/constants/Colors'
