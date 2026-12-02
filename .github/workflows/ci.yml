@@ -10,9 +10,9 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: 24
           cache: npm
@@ -31,6 +31,10 @@ jobs:
 
       - name: Check Expo config
         run: npx expo-doctor
+        env:
+          # Patch releases inside the SDK shouldn't turn main red overnight;
+          # `npx expo install --check` is run on demand instead.
+          EXPO_DOCTOR_SKIP_DEPENDENCY_VERSION_CHECK: "1"
 
       - name: Export web bundle (smoke test)
         run: npx expo export --platform web
