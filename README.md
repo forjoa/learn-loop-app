@@ -1,100 +1,57 @@
-# Learn Loop App
+# Learn Loop — mobile app
 
-Learn Loop App is the mobile version of the Learn Loop platform, providing a seamless learning experience on mobile devices. The application is built using React Native and Expo, making it available for both iOS and Android platforms.
+[![CI](https://github.com/forjoa/learn-loop-app/actions/workflows/ci.yml/badge.svg)](https://github.com/forjoa/learn-loop-app/actions/workflows/ci.yml)
 
-## Prerequisites
+The iOS and Android app of **Learn Loop**, a learning platform where people join topics, share content,
+chat and practise with AI-generated exams. Built with **Expo Router (SDK 57)** and React Native,
+with native tabs and an iOS "Liquid Glass" look.
 
-Before you begin, ensure you have the following installed:
-- [Node.js](https://nodejs.org/) (LTS version recommended)
-- npm (comes with Node.js) or [Yarn](https://yarnpkg.com/)
-- [Expo CLI](https://docs.expo.dev/get-started/installation/)
-  ```bash
-  npm install -g expo-cli
-  ```
-- For iOS development: macOS with Xcode installed
-- For Android development: Android Studio with Android SDK
-
-## Installation
-
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/your-username/learn-loop-app.git
-   cd learn-loop-app
-   ```
-
-2. Install dependencies:
-   ```bash
-   npm install
-   # or if you use yarn
-   yarn install
-   ```
-
-## Running the App
-
-### Start the development server:
-
-```bash
-npm start
-# or
-yarn start
-# or
-expo start
-```
-
-This will open the Expo Developer Tools in your browser.
-
-### Run on specific platforms:
-
-- For iOS:
-  ```bash
-  npm run ios
-  # or
-  yarn ios
-  ```
-
-- For Android:
-  ```bash
-  npm run android
-  # or
-  yarn android
-  ```
-
-- For Web:
-  ```bash
-  npm run web
-  # or
-  yarn web
-  ```
-
-## Project Structure
-
-- `/app`: Contains the main application code using Expo Router
-- `/components`: Reusable UI components
-- `/assets`: Static assets like images and fonts
-- `/constants`: Application constants and theme configuration
-- `/hooks`: Custom React hooks
+Related repos: [web frontend](https://github.com/forjoa/learn-loop) · [backend](https://github.com/forjoa/learn-loop-backend)
 
 ## Features
 
-- Cross-platform support (iOS, Android, Web)
-- Expo Router for navigation
-- TypeScript support
-- Secure storage for sensitive data
-- Responsive UI design
+- Email auth with tokens kept in `expo-secure-store`
+- Home feed of topics, topic detail and posts with images (Cloudinary uploads)
+- Join a topic from a shared link (`/join/[topicId]`), which also works on the web so invitees don't need the app
+- Chats tab and a notifications tab with a badge count
+- AI-generated practice exams for a topic, produced by the backend
+- Profile management, including account deletion
+- Native tabs (`expo-router/unstable-native-tabs`) and `expo-glass-effect` with a blur fallback
 
-## Testing
+## Getting started
 
-Run tests with:
+Requirements: Node.js 20+ and the Expo Go app (or an emulator).
+
 ```bash
-npm test
-# or
-yarn test
+npm install
+cp .env.example .env     # point EXPO_PUBLIC_API_URL to the backend
+npm start                # scan the QR code with Expo Go
 ```
 
-## License
+| Variable | Purpose |
+| --- | --- |
+| `EXPO_PUBLIC_API_URL` | Base URL of the Learn Loop backend |
+| `EXPO_PUBLIC_CLOUD_NAME` | Cloudinary cloud name for image uploads |
+| `EXPO_PUBLIC_CLOUDINARY_ENDPOINT` | Cloudinary upload endpoint |
+| `EXPO_PUBLIC_CLOUDINARY_API_KEY` | Cloudinary public API key |
 
-[Include license information here]
+## Project structure
 
-## Contact
+```
+app/          Expo Router routes: (auth), (tabs)/(home|chats|notifications|profile), join/[topicId]
+components/   UI kit (glass surfaces, bottom sheet, buttons) and forms
+contexts/     Tab bar and search state
+hooks/        useAuth, useNotificationCount
+lib/          API helpers, environment, shared interfaces
+```
 
-[Include contact information here]
+## Quality checks
+
+```bash
+npx tsc --noEmit   # types (typed routes included)
+npm run lint       # expo lint
+npm test           # Jest + jest-expo + Testing Library
+```
+
+CI runs all of the above plus `expo-doctor` and a web export on every push and pull request.
+Project conventions and hard-won native gotchas live in [AGENTS.md](./AGENTS.md).
