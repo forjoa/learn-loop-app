@@ -15,33 +15,64 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | null>(null)
 
+async function readCachedUser(): Promise<User | null> {
+    try {
+        const raw = await SecureStore.getItemAsync('authUser')
+        return raw ? (JSON.parse(raw) as User) : null
+    } catch {
+        return null
+    }
+}
+
+/** Error responses are not always JSON (a gateway page while the server starts) */
+async function errorMessage(response: Response, fallback: string): Promise<string> {
+    try {
+        const body = await response.json()
+        return body?.message || fallback
+    } catch {
+        return response.status >= 500
+            ? 'The server is starting up. Please try again in a minute.'
+            : `${fallback} (HTTP ${response.status})`
+    }
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
     const [user, setUser] = useState<User | null>(null)
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState<string | null>(null)
 
+    const clearSession = async () => {
+        await SecureStore.deleteItemAsync('authToken')
+        await SecureStore.deleteItemAsync('authUser')
+        setUser(null)
+    }
+
     useEffect(() => {
         const loadUser = async () => {
+            const token = await SecureStore.getItemAsync('authToken').catch(() => null)
+            if (!token) {
+                setLoading(false)
+                return
+            }
             try {
-                const token = await SecureStore.getItemAsync('authToken')
-                if (!token) {
-                    setLoading(false)
-                    return
-                }
-
                 const response = await fetch(`${API_URL}/auth/me/${token}`)
-                const data = await response.json()
-
-                if (!data['data']) {
-                    setLoading(false)
+                // Only the server saying "this token is not valid" ends the session
+                if (response.status === 401 || response.status === 403) {
+                    await clearSession()
                     return
-                } else {
-                    const user: User = data['data']['user']
-                    setUser(user)
                 }
-            } catch (err) {
-                await SecureStore.deleteItemAsync('authToken')
-                setUser(null)
+                const data = response.ok ? await response.json() : null
+                const freshUser: User | undefined = data?.['data']?.['user']
+                if (freshUser) {
+                    setUser(freshUser)
+                    await SecureStore.setItemAsync('authUser', JSON.stringify(freshUser))
+                    return
+                }
+                throw new Error(`Unexpected /auth/me response (HTTP ${response.status})`)
+            } catch {
+                // Offline, or the backend is still waking up (Render's free plan takes ~1 min):
+                // keep the session and show the last known user instead of logging out
+                setUser(await readCachedUser())
             } finally {
                 setLoading(false)
             }
@@ -60,8 +91,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             })
 
             if (!response.ok) {
-                const errorData = await response.json()
-                throw new Error(errorData.message || 'Login failed')
+                throw new Error(await errorMessage(response, 'Login failed'))
             }
 
             const data = await response.json()
@@ -93,8 +123,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             })
 
             if (!response.ok) {
-                const errorData = await response.json()
-                throw new Error(errorData.message || 'Registration failed')
+                throw new Error(await errorMessage(response, 'Registration failed'))
             }
 
             await response.json()
@@ -109,10 +138,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
     }
 
-    const logout = async () => {
-        await SecureStore.deleteItemAsync('authToken')
-        setUser(null)
-    }
+    const logout = clearSession
 
     const updateUser = (patch: Partial<User>) => {
         setUser((prev) => prev ? { ...prev, ...patch } : prev)
